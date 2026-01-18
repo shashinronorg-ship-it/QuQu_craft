@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+    <title>マイクラ風 九九クエスト - Ultimate Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mc-bg-overlay: rgba(0, 0, 0, 0.65);
+            --mc-ui-light: #c6c6c6;
+            --mc-ui-dark: #373737;
+            --mc-ui-shadow: #8b8b8b;
+            --mc-text-shadow: #3f3f3f;
+            --mc-btn-hover: #d0d0d0;
+            --mc-green: #80ff20;
+            --mc-xp-bar: #3a3a3a;
+        }
+
+        body {
+            font-family: 'DotGothic16', sans-serif;
+            background-color: #1a1a1a;
+            /* リアルな土ブロック背景パターン */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2348321e'/%3E%3Cpath d='M2 2h4v4H2zM10 6h4v4h-4zM24 2h4v4h-4zM40 10h4v4h-4zM54 4h4v4h-4zM6 20h4v4H6zM18 16h4v4h-4zM34 22h4v4h-4zM50 18h4v4h-4zM60 28h4v4h-4zM4 36h4v4H4zM20 34h4v4h-4zM38 32h4v4h-4zM56 38h4v4h-4zM12 48h4v4h-4zM28 46h4v4h-4zM44 44h4v4h-4zM8 56h4v4H8zM24 58h4v4h-4zM48 54h4v4h-4zM58 60h4v4h-4z' fill='%2363442a'/%3E%3Cpath d='M8 4h2v2H8zM20 8h2v2h-2zM32 4h2v2h-2zM46 12h2v2h-2zM58 8h2v2h-2zM4 22h2v2H4zM16 26h2v2h-2zM36 18h2v2h-2zM54 26h2v2h-2zM12 34h2v2h-2zM28 36h2v2h-2zM44 38h2v2h-2zM6 46h2v2H6zM22 50h2v2h-2zM38 52h2v2h-2zM54 50h2v2h-2zM14 60h2v2h-2zM30 62h2v2h-2zM50 62h2v2h-2z' fill='%233a2817'/%3E%3C/svg%3E");
+            background-size: 64px 64px;
+            color: white;
+            user-select: none;
+            overflow: hidden;
+            touch-action: manipulation;
+            height: 100dvh;
+            width: 100vw;
+            image-rendering: pixelated;
+        }
+
+        /* 汎用マイクラUIコンテナ */
+        .mc-container {
+            background-color: var(--mc-ui-light);
+            border: 4px solid var(--mc-ui-dark);
+            border-top-color: #fff;
+            border-left-color: #fff;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+            color: #1a1a1a;
+        }
+
+        /* マイクラボタン */
+        .mc-btn {
+            background-color: var(--mc-ui-light);
+            border: 2px solid var(--mc-ui-dark);
+            border-top-color: #fff;
+            border-left-color: #fff;
+            position: relative;
+            cursor: pointer;
+            text-shadow: 2px 2px 0 #fff; /* 通常時は明るい影 */
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -2px -2px 0 #8b8b8b;
+        }
+        .mc-btn:active {
+            border: 2px solid #fff;
+            border-top-color: var(--mc-ui-dark);
+            border-left-color: var(--mc-ui-dark);
+            background-color: #8b8b8b;
+            box-shadow: none;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .mc-btn-dark {
+            background-color: #373737;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+            border-color: #000;
+            border-top-color: #8b8b8b;
+            border-left-color: #8b8b8b;
+        }
+
+        /* 看板（問題表示） */
+        .wood-sign {
+            background-color: #754d28;
+            border: 4px solid #52341b;
+            box-shadow: inset 0 0 0 4px #916236, 4px 4px 0 rgba(0,0,0,0.5);
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* インベントリスロット */
+        .slot {
+            background-color: #8b8b8b;
+            border: 2px solid #fff;
+            border-top-color: #373737;
+            border-left-color: #373737;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+            font-size: 1.5rem;
+            position: relative;
+        }
+        .slot:hover {
+            background-color: #9c9c9c;
+        }
+        .slot:active {
+            background-color: #8b8b8b;
+            border-color: #373737;
+        }
+
+        /* XPバー */
+        .xp-container {
+            height: 10px; /* 少し細く */
+            background-color: #3a3a3a;
+            border: 2px solid #000;
+            border-bottom-color: #555;
+            border-right-color: #555;
+            position: relative;
+            margin: 0 4px;
+        }
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(to bottom, #80ff20 20%, #408010 80%);
+            width: 0%;
+            transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .xp-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px);
+            background-size: 8px 100%;
+        }
+        .xp-level {
+            color: #80ff20;
+            text-shadow: 2px 2px 0 #1a1a1a;
+            position: absolute;
+            top: -20px; /* 調整 */
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+        }
+
+        /* アイテムアイコン (SVG) */
+        .item-icon {
+            width: 64px;
+            height: 64px;
+            image-rendering: pixelated;
+            filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.5));
+        }
+
+        /* キャンバス（パーティクル用） */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* スプラッシュテキスト */
+        .splash {
+            animation: pulse-rotate 0.6s infinite alternate ease-in-out;
+            color: #ffff55;
+            text-shadow: 2px 2px 0 #3f3f3f;
+            transform-origin: center;
+        }
+        @keyframes pulse-rotate {
+            from { transform: scale(1) rotate(-20deg); }
+            to { transform: scale(1.1) rotate(-20deg); }
+        }
+
+        /* ハート */
+        .heart {
+            width: 18px;
+            height: 18px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23000' d='M2 2h2v1H2zM5 2h2v1H5zM1 3h1v1H1zM4 3h1v1H4zM7 3h1v1H7zM1 4h1v1H1zM7 4h1v1H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h1v1H3zM5 6h1v1H5zM4 7h1v1H4z'/%3E%3Cpath fill='%23f00' d='M2 3h2v1H2zM5 3h2v1H5zM2 4h5v1H2zM3 5h3v1H3zM4 6h1v1H4z'/%3E%3Cpath fill='%23fff' d='M2 3h1v1H2z'/%3E%3C/svg%3E");
+            background-size: cover;
+        }
+        .heart.lost {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23000' d='M2 2h2v1H2zM5 2h2v1H5zM1 3h1v1H1zM4 3h1v1H4zM7 3h1v1H7zM1 4h1v1H1zM7 4h1v1H7zM2 5h1v1H2zM6 5h1v1H6zM3 6h1v1H3zM5 6h1v1H5zM4 7h1v1H4z'/%3E%3Cpath fill='%23333' d='M2 3h2v1H2zM5 3h2v1H5zM2 4h5v1H2zM3 5h3v1H3zM4 6h1v1H4z'/%3E%3C/svg%3E");
+        }
+        
+        /* 振動アニメーション */
+        .damage-shake {
+            animation: damage 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes damage {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center">
+
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- タイトル画面 -->
+    <div id="start-screen" class="w-full h-full absolute top-0 left-0 bg-black/60 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-4 overflow-y-auto">
+        <div class="relative mb-6 text-center">
+            <h1 class="text-6xl font-bold text-gray-400 drop-shadow-[4px_4px_0_rgba(0,0,0,1)] leading-none">
+                <span class="block text-white">九九</span>
+                <span class="block text-white">クラフト</span>
+            </h1>
+            <div id="splash-text" class="splash text-lg absolute -top-4 -right-12 w-40 text-center">ダイヤモンド級を目指せ！</div>
+        </div>
+
+        <div class="mc-container p-3 w-full max-w-sm rounded-none">
+            <h2 class="text-lg text-center mb-3 font-bold">ワールドを選択（だん）</h2>
+            <div class="grid grid-cols-3 gap-2 mb-2">
+                <button onclick="startGame(1)" class="mc-btn h-12 text-lg font-bold">1</button>
+                <button onclick="startGame(2)" class="mc-btn h-12 text-lg font-bold">2</button>
+                <button onclick="startGame(3)" class="mc-btn h-12 text-lg font-bold">3</button>
+                <button onclick="startGame(4)" class="mc-btn h-12 text-lg font-bold">4</button>
+                <button onclick="startGame(5)" class="mc-btn h-12 text-lg font-bold">5</button>
+                <button onclick="startGame(6)" class="mc-btn h-12 text-lg font-bold">6</button>
+                <button onclick="startGame(7)" class="mc-btn h-12 text-lg font-bold">7</button>
+                <button onclick="startGame(8)" class="mc-btn h-12 text-lg font-bold">8</button>
+                <button onclick="startGame(9)" class="mc-btn h-12 text-lg font-bold">9</button>
+            </div>
+            <button onclick="startGame('random')" class="mc-btn w-full h-12 text-xl font-bold text-green-700 bg-green-200" style="color:#1c5e05;">ランダム (ハードコア)</button>
+        </div>
+        <div class="mt-4 text-gray-400 text-xs">Ver 1.20.2 - Review Update</div>
+    </div>
+
+    <!-- ゲームプレイ画面 -->
+    <div id="game-screen" class="w-full h-full max-w-md flex flex-col justify-between relative z-10 hidden overflow-hidden">
+        
+        <!-- ヘッダーHUD -->
+        <div class="p-2 flex justify-between items-start shrink-0">
+            <button onclick="toTitle()" class="mc-btn mc-btn-dark px-3 py-1 text-xs opacity-80 hover:opacity-100 h-8">
+                II 一時停止
+            </button>
+            
+            <div class="flex flex-col items-end">
+                <div id="hearts-container" class="flex gap-1 mb-1 drop-shadow-md">
+                    <!-- ハート生成 -->
+                </div>
+                <div class="text-white text-shadow text-sm">Score: <span id="score" class="text-yellow-400">0</span></div>
+            </div>
+        </div>
+
+        <!-- メインステージ -->
+        <div class="flex-grow flex flex-col items-center justify-center p-1 min-h-0">
+            <div id="question-board" class="wood-sign p-3 w-full max-w-[260px] text-center relative mb-2 transition-transform duration-100 shrink-0">
+                <div class="text-gray-300 text-xs mb-1 opacity-80">問題</div>
+                <div id="question-text" class="text-5xl font-bold mb-3 drop-shadow-md tracking-widest">
+                    2 x 3
+                </div>
+                <!-- 入力エリア -->
+                <div class="bg-black border-2 border-[#5f5f5f] shadow-[inset_4px_4px_0_#000] w-24 h-10 mx-auto flex items-center justify-center mb-1">
+                    <span id="answer-display" class="text-2xl text-white font-bold">?</span>
+                </div>
+            </div>
+            <div id="feedback-msg" class="h-6 text-lg font-bold text-yellow-300 drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)] shrink-0"></div>
+        </div>
+
+        <!-- ボトムHUD（XPバー & インベントリ） -->
+        <div class="w-full pb-1 px-1 shrink-0">
+            <div class="relative mb-1 w-full max-w-[360px] mx-auto">
+                <div class="xp-level" id="level-text">0</div>
+                <div class="xp-container">
+                    <div id="xp-bar" class="xp-fill"></div>
+                </div>
+            </div>
+
+            <!-- キーパッド（インベントリ風） -->
+            <div class="mc-container p-1 rounded-sm max-w-[360px] mx-auto">
+                <div class="grid grid-cols-3 gap-1">
+                    <button onclick="inputNum(1)" class="slot h-12 font-bold text-xl">1</button>
+                    <button onclick="inputNum(2)" class="slot h-12 font-bold text-xl">2</button>
+                    <button onclick="inputNum(3)" class="slot h-12 font-bold text-xl">3</button>
+                    <button onclick="inputNum(4)" class="slot h-12 font-bold text-xl">4</button>
+                    <button onclick="inputNum(5)" class="slot h-12 font-bold text-xl">5</button>
+                    <button onclick="inputNum(6)" class="slot h-12 font-bold text-xl">6</button>
+                    <button onclick="inputNum(7)" class="slot h-12 font-bold text-xl">7</button>
+                    <button onclick="inputNum(8)" class="slot h-12 font-bold text-xl">8</button>
+                    <button onclick="inputNum(9)" class="slot h-12 font-bold text-xl">9</button>
+                    <button onclick="clearInput()" class="slot h-12 font-bold text-red-400 text-lg">C</button>
+                    <button onclick="inputNum(0)" class="slot h-12 font-bold text-xl">0</button>
+                    <button onclick="submitAnswer()" class="slot h-12 font-bold text-green-400 bg-[#575757] text-lg" style="border-color:#80ff20;">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- リザルト画面 -->
+    <div id="result-screen" class="w-full h-full absolute top-0 left-0 bg-black/80 z-30 flex flex-col items-center justify-center p-6 hidden">
+        <div class="wood-sign p-4 w-full max-w-sm text-center flex flex-col items-center animate-[pop_0.3s_ease-out]">
+            <h2 class="text-xl text-yellow-300 mb-1 drop-shadow-md font-bold">クエスト完了！</h2>
+            
+            <div id="reward-icon-container" class="my-2 animate-[bounce_1s_infinite]">
+                <!-- JSでアイコン挿入 -->
+            </div>
+
+            <div class="text-4xl mb-1 font-bold drop-shadow-md" id="final-score">100点</div>
+            <div id="result-rank" class="text-gray-300 mb-2 text-sm">ランク: 計算の達人</div>
+
+            <!-- 復習エリア -->
+            <div id="review-box" class="w-full mb-3 hidden">
+                <div class="bg-black/30 border-2 border-[#373737] p-2 rounded text-left max-h-32 overflow-y-auto custom-scroll">
+                    <div class="text-red-300 text-xs mb-1 font-bold border-b border-white/10 pb-1">まちがえた もんだい</div>
+                    <ul id="review-list" class="text-sm space-y-1 font-normal text-gray-200"></ul>
+                </div>
+            </div>
+            
+            <button onclick="toTitle()" class="mc-btn w-full h-12 text-lg font-bold">
+                タイトルへ保存して戻る
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* --- オーディオシステム --- */
+        const AudioSys = {
+            ctx: null,
+            init: function() {
+                if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            playClick: function() {
+                if (!this.ctx) return;
+                const t = this.ctx.currentTime;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.connect(g);
+                g.connect(this.ctx.destination);
+                o.type = 'square';
+                o.frequency.setValueAtTime(600, t);
+                o.frequency.exponentialRampToValueAtTime(100, t + 0.05);
+                g.gain.setValueAtTime(0.05, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                o.start(t);
+                o.stop(t + 0.05);
+            },
+            playXP: function(chain = 0) {
+                if (!this.ctx) return;
+                const t = this.ctx.currentTime;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.connect(g);
+                g.connect(this.ctx.destination);
+                o.type = 'sine';
+                // ピッチをランダムに少し変えてリアルさを出す
+                const baseFreq = 1000 + (chain * 100) + (Math.random() * 200); 
+                o.frequency.setValueAtTime(baseFreq, t);
+                g.gain.setValueAtTime(0.1, t);
+                g.gain.linearRampToValueAtTime(0, t + 0.15);
+                o.start(t);
+                o.stop(t + 0.15);
+            },
+            playDamage: function() {
+                if (!this.ctx) return;
+                const t = this.ctx.currentTime;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.connect(g);
+                g.connect(this.ctx.destination);
+                o.type = 'sawtooth';
+                o.frequency.setValueAtTime(150, t);
+                o.frequency.linearRampToValueAtTime(50, t + 0.2);
+                g.gain.setValueAtTime(0.2, t);
+                g.gain.linearRampToValueAtTime(0, t + 0.2);
+                o.start(t);
+                o.stop(t + 0.2);
+            }
+        };
+
+        /* --- パーティクルシステム --- */
+        const ParticleSys = {
+            canvas: document.getElementById('particle-canvas'),
+            ctx: document.getElementById('particle-canvas').getContext('2d'),
+            particles: [],
+            width: 0,
+            height: 0,
+            resize: function() {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width;
+                this.canvas.height = this.height;
+            },
+            spawnXP: function(x, y, amount) {
+                for(let i=0; i<amount; i++) {
+                    this.particles.push({
+                        x: x, y: y,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: (Math.random() - 0.5) * 10 - 5,
+                        life: 1.0,
+                        type: 'xp',
+                        targetX: this.width / 2, // 画面下中央（XPバー）へ
+                        targetY: this.height - 50
+                    });
+                }
+            },
+            update: function() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    let p = this.particles[i];
+                    
+                    if (p.type === 'xp') {
+                        // 重力と吸い込み
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        
+                        // XPバーへの吸い寄せ効果
+                        let dx = p.targetX - p.x;
+                        let dy = p.targetY - p.y;
+                        p.vx += dx * 0.05;
+                        p.vy += dy * 0.05;
+                        
+                        // 描画 (外側緑、内側黄色)
+                        this.ctx.fillStyle = `rgba(128, 255, 32, ${p.life})`;
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        
+                        this.ctx.fillStyle = `rgba(255, 255, 200, ${p.life})`;
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                        this.ctx.fill();
+
+                        // ターゲット付近で消滅
+                        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) {
+                            p.life = 0; // 消す
+                        }
+                    }
+
+                    p.life -= 0.02;
+                    if (p.life <= 0) this.particles.splice(i, 1);
+                }
+                requestAnimationFrame(() => this.update());
+            }
+        };
+        ParticleSys.resize();
+        window.addEventListener('resize', () => ParticleSys.resize());
+        ParticleSys.update();
+
+        /* --- ゲームロジック --- */
+        let state = {
+            questions: [],
+            mistakes: [], // 間違えた問題を記録
+            idx: 0,
+            score: 0,
+            hearts: 5,
+            input: "",
+            combo: 0
+        };
+
+        const splashTexts = [
+            "匠もびっくり！", "クリーパー接近中...", "ダイヤモンドを探せ！",
+            "1.21 Update?", "ネザーゲート建設中", "村を守れ！",
+            "ポーション調合中...", "ベッドがありません"
+        ];
+        document.getElementById('splash-text').innerText = splashTexts[Math.floor(Math.random() * splashTexts.length)];
+
+        function startGame(mode) {
+            AudioSys.init();
+            AudioSys.playClick();
+            
+            // 問題生成
+            state.questions = [];
+            state.mistakes = []; // リセット
+            let pool = [];
+            if (mode === 'random') {
+                for(let i=1; i<=9; i++) for(let j=1; j<=9; j++) pool.push({a:i, b:j, ans:i*j});
+                shuffle(pool);
+                state.questions = pool.slice(0, 10);
+            } else {
+                for(let j=1; j<=9; j++) pool.push({a:mode, b:j, ans:mode*j});
+                shuffle(pool);
+                state.questions = pool;
+            }
+
+            // リセット
+            state.idx = 0;
+            state.score = 0;
+            state.hearts = 5;
+            state.combo = 0;
+            
+            updateUI();
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (state.idx >= state.questions.length) {
+                endGame();
+                return;
+            }
+            const q = state.questions[state.idx];
+            document.getElementById('question-text').innerText = `${q.a} × ${q.b}`;
+            state.input = "";
+            document.getElementById('answer-display').innerText = "?";
+            document.getElementById('feedback-msg').innerText = "";
+            
+            // 看板の微妙なアニメーション
+            const board = document.getElementById('question-board');
+            board.style.transform = "scale(0.95)";
+            setTimeout(() => board.style.transform = "scale(1)", 100);
+        }
+
+        function inputNum(n) {
+            AudioSys.playClick();
+            if (state.input.length < 3) {
+                state.input += n;
+                document.getElementById('answer-display').innerText = state.input;
+            }
+        }
+        function clearInput() {
+            AudioSys.playClick();
+            state.input = "";
+            document.getElementById('answer-display').innerText = "?";
+        }
+
+        function submitAnswer() {
+            if (!state.input) return;
+            const q = state.questions[state.idx];
+            const ans = parseInt(state.input);
+            const rect = document.getElementById('question-board').getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            if (ans === q.ans) {
+                // 正解
+                state.score += 10;
+                state.combo++;
+                AudioSys.playXP(state.combo);
+                ParticleSys.spawnXP(centerX, centerY, 5 + state.combo); // コンボでパーティクル増
+                
+                document.getElementById('feedback-msg').innerText = "Excellent!";
+                document.getElementById('feedback-msg').className = "h-6 text-lg font-bold text-green-400 drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)]";
+                
+                setTimeout(() => {
+                    state.idx++;
+                    showQuestion();
+                    updateUI();
+                }, 600);
+            } else {
+                // 不正解
+                state.combo = 0;
+                state.hearts--;
+                
+                // 間違いリストに追加
+                state.mistakes.push({q: q, playerAns: ans});
+
+                AudioSys.playDamage();
+                
+                // 画面揺れ
+                document.getElementById('game-screen').classList.remove('damage-shake');
+                void document.getElementById('game-screen').offsetWidth; // リフロー
+                document.getElementById('game-screen').classList.add('damage-shake');
+
+                document.getElementById('feedback-msg').innerText = `正解は ${q.ans}`;
+                document.getElementById('feedback-msg').className = "h-6 text-lg font-bold text-red-500 drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)]";
+
+                if (state.hearts <= 0) {
+                    state.hearts = 0;
+                    setTimeout(endGame, 1000); // ゲームオーバー
+                } else {
+                    setTimeout(() => {
+                        state.idx++;
+                        showQuestion();
+                        updateUI();
+                    }, 1500);
+                }
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            // ハート更新
+            const hCont = document.getElementById('hearts-container');
+            hCont.innerHTML = "";
+            for(let i=0; i<5; i++) {
+                const d = document.createElement('div');
+                d.className = `heart ${i >= state.hearts ? 'lost' : ''}`;
+                hCont.appendChild(d);
+            }
+            
+            // スコア & レベル
+            document.getElementById('score').innerText = state.score;
+            const lvl = Math.floor(state.score / 10);
+            document.getElementById('level-text').innerText = lvl > 0 ? lvl : "";
+            
+            // XPバー
+            const progress = (state.idx / state.questions.length) * 100;
+            document.getElementById('xp-bar').style.width = `${progress}%`;
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('flex');
+
+            document.getElementById('final-score').innerText = state.score + "点";
+            
+            // アイコン生成
+            const iconCont = document.getElementById('reward-icon-container');
+            let itemSvg = "";
+            let rankText = "";
+
+            const maxScore = state.questions.length * 10;
+            
+            if (state.score === maxScore) {
+                // ダイヤモンド
+                rankText = "ダイヤモンド級";
+                itemSvg = `<svg viewBox="0 0 16 16" class="item-icon"><path fill="#3ee" d="M4 2h8l4 4-8 8-8-8z"/><path fill="#aff" d="M5 3h6l2 2-5 5-5-5z"/></svg>`;
+            } else if (state.score >= maxScore * 0.7) {
+                // 鉄インゴット
+                rankText = "鉄インゴット級";
+                itemSvg = `<svg viewBox="0 0 16 16" class="item-icon"><path fill="#ddd" d="M3 4h10v2l-1 5H4l-1-5z"/><path fill="#fff" d="M4 5h8v2H4z"/></svg>`;
+            } else {
+                // 石炭
+                rankText = "石炭級";
+                itemSvg = `<svg viewBox="0 0 16 16" class="item-icon"><circle cx="8" cy="8" r="6" fill="#333"/><circle cx="6" cy="6" r="2" fill="#555"/></svg>`;
+            }
+
+            iconCont.innerHTML = itemSvg;
+            document.getElementById('result-rank').innerText = rankText;
+
+            // 復習リストの表示制御
+            const reviewBox = document.getElementById('review-box');
+            const reviewList = document.getElementById('review-list');
+            
+            if (state.mistakes.length > 0) {
+                reviewBox.classList.remove('hidden');
+                reviewList.innerHTML = state.mistakes.map(m => {
+                    return `<li class="flex justify-between border-b border-white/5 pb-1 last:border-0">
+                        <span>${m.q.a} × ${m.q.b}</span>
+                        <span class="text-yellow-300">= ${m.q.ans}</span>
+                    </li>`;
+                }).join('');
+            } else {
+                reviewBox.classList.add('hidden');
+            }
+
+            AudioSys.playXP(5); // ファンファーレ代わり
+        }
+
+        function toTitle() {
+            AudioSys.playClick();
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('start-screen').classList.remove('hidden');
+            
+            // スプラッシュテキスト変更
+            document.getElementById('splash-text').innerText = splashTexts[Math.floor(Math.random() * splashTexts.length)];
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // モバイルタッチ対応（オーディオアンロック）
+        document.body.addEventListener('touchstart', () => AudioSys.init(), {once:true});
+        document.body.addEventListener('click', () => AudioSys.init(), {once:true});
+
+    </script>
+</body>
+</html>
